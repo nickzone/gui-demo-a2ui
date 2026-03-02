@@ -12,15 +12,54 @@
   --font-mono: var(--font-geist-mono);
 }
 
+.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not(.light) {
+    --background: #09090b;
+    --foreground: #fafafa;
   }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #52525b transparent;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+/* Smooth animations for A2UI components */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.a2ui-surface {
+  animation: fadeInUp 0.3s ease-out;
+}
+
+/* Tailwind v4 animate utilities */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
 }
