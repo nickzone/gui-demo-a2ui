@@ -49,9 +49,16 @@ export function SurfaceRenderer({ surface, onAction }: SurfaceRendererProps) {
 
   const handleAction = useCallback(
     (action: { name: string; context?: Record<string, unknown> }) => {
-      onAction?.(action);
+      onAction?.({
+        name: action.name,
+        context: {
+          ...action.context,
+          surfaceId: surface.surfaceId,
+          formData: surface.dataModel,
+        },
+      });
     },
-    [onAction]
+    [onAction, surface.surfaceId, surface.dataModel]
   );
 
   useEffect(() => {

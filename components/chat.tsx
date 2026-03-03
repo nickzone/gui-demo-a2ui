@@ -43,7 +43,9 @@ const PRESET_PROMPTS = [
 function ChatInner() {
   const [inputValue, setInputValue] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const scrollRafRef = useRef<number>(0);
   const { processMessage, dispatch } = useA2UI();
 
   const { messages, sendMessage, status } = useChat<AppUIMessage>({
@@ -57,7 +59,18 @@ function ChatInner() {
   const isLoading = status === "streaming" || status === "submitted";
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const isNearBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight < 120;
+
+    if (isNearBottom) {
+      cancelAnimationFrame(scrollRafRef.current);
+      scrollRafRef.current = requestAnimationFrame(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      });
+    }
   }, [messages]);
 
   const handleSubmit = useCallback(
@@ -124,7 +137,7 @@ function ChatInner() {
         <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
           {/* Chat panel */}
           <div className="flex-1 flex flex-col min-w-0 border-r border-zinc-200 dark:border-zinc-800">
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-4 space-y-4">
               {messages.length === 0 && (
                 <div className="flex flex-col items-center justify-center h-full gap-6">
                   <div className="text-center space-y-2">
